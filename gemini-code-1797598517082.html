@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MendelLab 5D — Laboratorium Interaktif Hukum Mendel (IPA SMP Fase D)</title>
+  <style>
+    :root {
+      --bg: #f3f8f5;
+      --surface: #ffffff;
+      --surface-alt: #edf5f0;
+      --text: #152620;
+      --muted: #496359;
+      --primary: #1a7357;
+      --primary-dark: #11523d;
+      --accent: #2563eb;
+      --warn: #b45309;
+      --ok: #15803d;
+      --err: #b91c1c;
+      --border: #cfe1d7;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(21, 38, 32, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.68;
+    }
+
+    header {
+      background: linear-gradient(135deg, #11523d, #1a7357 55%, #1d4ed8);
+      color: #fff;
+      padding: 30px 18px;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    header h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 3.2vw, 2.25rem); }
+    header p { margin: 0; opacity: 0.96; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .chip {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 0;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    main { padding: 26px 0 56px; }
+    section.panel { display: none; }
+    section.panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1.3rem; color: var(--primary-dark); }
+    .card h3 { margin: 16px 0 8px; font-size: 1.08rem; color: var(--text); }
+
+    .syntax-tag {
+      display: inline-block;
+      background: var(--surface-alt);
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
+
+    .box {
+      background: var(--surface-alt);
+      border-left: 4px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .box.accent { border-left-color: var(--accent); }
+    .box.warn { border-left-color: var(--warn); background: #fffbeb; }
+    .box strong { display: block; margin-bottom: 4px; color: var(--primary-dark); }
+    .box.accent strong { color: #1e40af; }
+    .box.warn strong { color: var(--warn); }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0 16px; }
+    select, input[type="text"], textarea {
+      font-family: inherit;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+    }
+    select, input[type="text"] { padding: 9px 12px; }
+    textarea { width: 100%; min-height: 84px; padding: 11px 13px; resize: vertical; }
+
+    button.action {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.action:hover { background: var(--primary-dark); }
+    button.secondary { background: #fff; color: var(--text); border-color: var(--border); }
+
+    .stat {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+    }
+    .stat .label { font-size: 0.82rem; color: var(--muted); }
+    .stat .value { font-size: 1.24rem; font-weight: 700; color: var(--primary-dark); }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.92rem;
+    }
+    table.data-table th, table.data-table td {
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      text-align: center;
+    }
+    table.data-table th {
+      background: var(--surface-alt);
+      color: var(--primary-dark);
+    }
+
+    .lkpd-item, .quiz-item { margin-bottom: 18px; }
+    .lkpd-item label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .quiz-item p { margin: 0 0 8px; font-weight: 600; }
+    .opt { display: block; margin: 6px 0; cursor: pointer; }
+
+    .progress-box { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .progress-track { flex: 1; height: 11px; background: #dfece5; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+
+    .feedback { margin-top: 10px; padding: 12px 14px; border-radius: 10px; font-size: 0.93rem; display: none; }
+    .feedback.ok { display: block; background: #dcfce7; color: var(--ok); border: 1px solid #86efac; }
+    .feedback.err { display: block; background: #fee2e2; color: var(--err); border: 1px solid #fca5a5; }
+
+    .pill-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pill {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    footer { text-align: center; color: var(--muted); font-size: 0.86rem; padding: 24px 0 38px; }
+
+    @media print {
+      nav, .controls, button.action { display: none !important; }
+      section.panel { display: block !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>MendelLab 5D</h1>
+      <p>Laboratorium Interaktif Hukum Mendel — IPA SMP Kelas IX (Fase D, Kurikulum Merdeka)</p>
+      <div class="chips">
+        <span class="chip">1. Stimulation (Pemantik)</span>
+        <span class="chip">2. Problem Statement</span>
+        <span class="chip">3. Materi Lengkap</span>
+        <span class="chip">4. Data Collection (Simulasi)</span>
+        <span class="chip">5. Data Processing (E-LKPD)</span>
+        <span class="chip">6. Verification &amp; Generalization</span>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="container nav-inner" role="tablist">
+      <button class="tab-btn active" data-tab="pemantik">1. Pertanyaan Pemantik</button>
+      <button class="tab-btn" data-tab="materi">2. Materi Hukum Mendel</button>
+      <button class="tab-btn" data-tab="simulasi">3. Lab Simulasi</button>
+      <button class="tab-btn" data-tab="lkpd">4. E-LKPD</button>
+      <button class="tab-btn" data-tab="asesmen">5. Soal &amp; Asesmen</button>
+      <button class="tab-btn" data-tab="refleksi">6. Refleksi &amp; Miskonsepsi</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: PERTANYAAN PEMANTIK (TERPISAH) -->
+    <section id="pemantik" class="panel active">
+      <div class="card">
+        <span class="syntax-tag">Sintaks Discovery Learning: 1. Stimulation &amp; 2. Problem Statement</span>
+        <h2>Pertanyaan Pemantik Awal Pembelajaran</h2>
+        <p>
+          Sebelum membuka materi atau simulator, amati fenomena di sekitarmu lalu jawab dengan bahasamu sendiri.
+          Tidak ada jawaban benar atau salah di tahap ini—tujuannya memancing rasa ingin tahu.
+        </p>
+
+        <div class="box accent">
+          <strong>Pemantik 1 — Kemiripan dalam Keluarga</strong>
+          Mengapa adik dan kakak bisa memiliki wajah, tinggi badan, atau warna mata yang mirip dengan orang tua, tetapi tidak pernah sama persis (kecuali pada kembar identik)?
+        </div>
+        <div class="box accent">
+          <strong>Pemantik 2 — Sifat yang Sempat Menghilang</strong>
+          Pernahkah kamu melihat dua orang tua dengan ciri tertentu, lalu anaknya justru memunculkan ciri yang dulu sempat ada pada kakek atau neneknya?
+        </div>
+        <div class="box accent">
+          <strong>Pemantik 3 — Kepastian Hasil Persilangan</strong>
+          Jika dua tanaman dengan ciri yang sama disilangkan berkali-kali, apakah semua keturunannya pasti seragam, atau ada kemungkinan muncul variasi yang berbeda?
+        </div>
+
+        <div class="lkpd-item">
+          <label for="pemantikCatatan">Dugaan Awal &amp; Rumusan Masalah Kelompokmu (tersimpan otomatis):</label>
+          <textarea id="pemantikCatatan" class="lkpd-input" placeholder="Contoh: Kami menduga sifat diwariskan lewat unit tertentu di sel, dan kami ingin tahu bagaimana sifat yang sempat tidak muncul bisa keluar lagi..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MATERI LENGKAP (TERPISAH) -->
+    <section id="materi" class="panel">
+      <div class="card">
+        <span class="syntax-tag">Landasan Konsep — Buku IPA SMP Kelas IX (Fase D)</span>
+        <h2>Materi Lengkap: Pewarisan Sifat &amp; Hukum Mendel</h2>
+        <p>
+          Dalam pembelajaran IPA SMP Kurikulum Merdeka, pewarisan sifat (hereditas) menjelaskan bagaimana informasi
+          biologis berpindah dari induk (<em>parental</em>, P) kepada keturunan (<em>filial</em>, F). Informasi ini dibawa
+          oleh <strong>gen</strong> yang tersusun di dalam <strong>kromosom</strong> pada inti sel.
+        </p>
+
+        <h3>A. Istilah Kunci yang Wajib Dipahami</h3>
+        <div class="grid-2">
+          <div class="box">
+            <strong>Gen &amp; Kromosom</strong>
+            Kromosom adalah struktur pembawa informasi genetik di dalam sel. Gen adalah bagian spesifik pada kromosom yang mengatur sifat tertentu (misalnya bentuk biji atau warna bunga).
+          </div>
+          <div class="box">
+            <strong>Alel</strong>
+            Bentuk alternatif atau variasi dari suatu gen pada posisi yang sama. Umumnya ditulis dengan huruf: huruf kapital untuk alel dominan (<code>A</code>) dan huruf kecil untuk alel resesif (<code>a</code>).
+          </div>
+          <div class="box">
+            <strong>Genotipe</strong>
+            Susunan alel yang dimiliki suatu individu. Contoh: <code>AA</code> (homozigot dominan), <code>Aa</code> (heterozigot), dan <code>aa</code> (homozigot resesif).
+          </div>
+          <div class="box">
+            <strong>Fenotipe</strong>
+            Sifat atau ciri yang dapat diamati secara langsung, baik bentuk fisik maupun fisiologis (misalnya biji bulat, biji kisut, bunga ungu, atau bunga putih).
+          </div>
+        </div>
+
+        <h3>B. Hukum I Mendel (Hukum Segregasi / Pemisahan Bebas)</h3>
+        <p>
+          Pada persilangan <strong>monohibrid</strong> (satu sifat beda), pasangan alel pada induk akan <strong>berpisah (segregasi)</strong>
+          saat pembentukan gamet (meiosis), sehingga tiap gamet hanya membawa satu alel dari pasangannya. Saat pembuahan, alel-alel
+          tersebut bertemu kembali membentuk genotipe keturunan.
+        </p>
+        <div class="box">
+          <strong>Contoh Monohibrid (Dominansi Penuh)</strong>
+          Persilangan <code>Aa × Aa</code> menghasilkan gamet <code>A</code> dan <code>a</code> pada tiap induk. Pada F1 terbentuk genotipe
+          <code>AA</code>, <code>Aa</code>, <code>Aa</code>, dan <code>aa</code>. Secara teoretis, perbandingan genotipe adalah <code>1 : 2 : 1</code>
+          dan perbandingan fenotipe adalah <code>3 : 1</code>.
+        </div>
+
+        <h3>C. Hukum II Mendel (Hukum Asortasi Bebas / Pengelompokan Bebas)</h3>
+        <p>
+          Pada persilangan <strong>dihibrid</strong> (dua sifat beda yang terletak pada kromosom berbeda atau tidak bertautan),
+          alel dari satu sifat memisah secara bebas terhadap alel sifat lainnya saat pembentukan gamet.
+        </p>
+        <div class="box">
+          <strong>Contoh Dihibrid (BbRr × BbRr)</strong>
+          Misalnya <code>B</code> = biji bulat, <code>b</code> = biji kisut, <code>R</code> = warna kuning, <code>r</code> = warna hijau.
+          Setiap induk membentuk 4 macam gamet: <code>BR</code>, <code>Br</code>, <code>bR</code>, dan <code>br</code>. Pada F2 dominansi penuh,
+          perbandingan fenotipe teoretisnya adalah <code>9 : 3 : 3 : 1</code> (bulat-kuning : bulat-hijau : kisut-kuning : kisut-hijau).
+        </div>
+
+        <h3>D. Uji Balik (Testcross) &amp; Batas Konsep di Tingkat SMP</h3>
+        <div class="grid-2">
+          <div class="box">
+            <strong>Fungsi Testcross</strong>
+            Digunakan untuk menelusuri genotipe individu berfenotipe dominan yang belum diketahui (<code>AA</code> atau <code>Aa</code>) dengan menyilangkannya pada individu homozigot resesif (<code>aa</code>).
+          </div>
+          <div class="box warn">
+            <strong>Mengapa Hasil Nyata Bisa Berbeda dari Teori?</strong>
+            Perbandingan teori menggambarkan peluang rata-rata. Di kelas atau simulasi, jumlah sampel yang sedikit, faktor kebetulan saat pembuahan, atau pola pewarisan lain (seperti dominansi tidak penuh/kodominan di jenjang lanjut) dapat membuat angka pengamatan tidak selalu identik dengan angka ideal.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LAB SIMULASI -->
+    <section id="simulasi" class="panel">
+      <div class="card">
+        <span class="syntax-tag">Sintaks Discovery Learning: 3. Data Collection</span>
+        <h2>Simulator Persilangan Monohibrid (Hukum I Mendel)</h2>
+        <p>Uji persilangan <code>Aa × Aa</code> (misal <code>A</code> = biji bulat, <code>a</code> = biji kisut) pada berbagai ukuran sampel.</p>
+        <div class="controls">
+          <label for="monoSample">Ukuran sampel (n):</label>
+          <select id="monoSample">
+            <option value="20">n = 20</option>
+            <option value="100">n = 100</option>
+            <option value="200" selected>n = 200</option>
+            <option value="500">n = 500</option>
+          </select>
+          <button class="action" id="runMono">Jalankan Simulasi Monohibrid</button>
+        </div>
+        <div class="grid-4">
+          <div class="stat"><div class="label">Bulat (AA / Aa)</div><div class="value" id="monoDom">-</div></div>
+          <div class="stat"><div class="label">Kisut (aa)</div><div class="value" id="monoRec">-</div></div>
+          <div class="stat"><div class="label">Rasio Pengamatan</div><div class="value" id="monoRatio">-</div></div>
+          <div class="stat"><div class="label">Rasio Teoretis</div><div class="value">3 : 1</div></div>
+        </div>
+        <table class="data-table">
+          <tr><th>Gamet</th><th>A</th><th>a</th></tr>
+          <tr><th>A</th><td>AA (Bulat)</td><td>Aa (Bulat)</td></tr>
+          <tr><th>a</th><td>Aa (Bulat)</td><td>aa (Kisut)</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Simulator Persilangan Dihibrid (Hukum II Mendel)</h2>
+        <p>Uji persilangan <code>BbRr × BbRr</code> (<code>B</code> = bulat, <code>b</code> = kisut; <code>R</code> = kuning, <code>r</code> = hijau).</p>
+        <div class="controls">
+          <label for="diSample">Ukuran sampel (n):</label>
+          <select id="diSample">
+            <option value="64">n = 64</option>
+            <option value="160" selected>n = 160</option>
+            <option value="400">n = 400</option>
+          </select>
+          <button class="action" id="runDi">Jalankan Simulasi Dihibrid</button>
+        </div>
+        <div class="grid-4">
+          <div class="stat"><div class="label">Bulat–Kuning (teori 9/16)</div><div class="value" id="diBK">-</div></div>
+          <div class="stat"><div class="label">Bulat–Hijau (teori 3/16)</div><div class="value" id="diBH">-</div></div>
+          <div class="stat"><div class="label">Kisut–Kuning (teori 3/16)</div><div class="value" id="diKK">-</div></div>
+          <div class="stat"><div class="label">Kisut–Hijau (teori 1/16)</div><div class="value" id="diKH">-</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Simulator Uji Balik (Testcross)</h2>
+        <p>Bandingkan keturunan bila induk berfenotipe dominan (<code>AA</code> atau <code>Aa</code>) disilangkan dengan <code>aa</code>.</p>
+        <div class="controls">
+          <label for="testParent">Genotipe induk uji:</label>
+          <select id="testParent">
+            <option value="AA">AA (Homozigot dominan)</option>
+            <option value="Aa">Aa (Heterozigot)</option>
+          </select>
+          <button class="action" id="runTest">Jalankan Testcross (n = 100)</button>
+        </div>
+        <div class="grid-2">
+          <div class="stat"><div class="label">Keturunan Fenotipe Dominan</div><div class="value" id="testDom">-</div></div>
+          <div class="stat"><div class="label">Keturunan Fenotipe Resesif</div><div class="value" id="testRec">-</div></div>
+        </div>
+        <div class="box" id="testNote" style="margin-top:12px;">Klik tombol uji untuk melihat pola keturunan.</div>
+      </div>
+    </section>
+
+    <!-- TAB 4: E-LKPD -->
+    <section id="lkpd" class="panel">
+      <div class="card">
+        <span class="syntax-tag">Sintaks Discovery Learning: 4. Data Processing</span>
+        <h2>E-LKPD Tersemat (Lembar Kerja Peserta Didik)</h2>
+        <div class="progress-box">
+          <div class="progress-track"><div class="progress-fill" id="lkpdBar"></div></div>
+          <strong id="lkpdPct">0%</strong>
+        </div>
+
+        <div class="grid-2 lkpd-item">
+          <div>
+            <label for="lkpdNama">Nama Anggota Kelompok &amp; Kelas</label>
+            <input type="text" id="lkpdNama" class="lkpd-input" placeholder="Contoh: Kelompok 3 / Kelas IX-C" />
+          </div>
+          <div>
+            <label for="lkpdTanggal">Tanggal / Pertemuan</label>
+            <input type="text" id="lkpdTanggal" class="lkpd-input" placeholder="Contoh: Pertemuan 1 — Hukum Mendel" />
+          </div>
+        </div>
+
+        <div class="lkpd-item">
+          <label for="lkpdTabel">1. Catatan Data Simulasi (Monohibrid n = 20 vs n = 200 &amp; Dihibrid):</label>
+          <textarea id="lkpdTabel" class="lkpd-input" placeholder="Tuliskan hasil pengamatanmu dan bandingkan dengan rasio teoretis..."></textarea>
+        </div>
+        <div class="lkpd-item">
+          <label for="lkpdAnalisis1">2. Mengapa hasil simulasi pada sampel kecil bisa berbeda dari rasio teoretis?</label>
+          <textarea id="lkpdAnalisis1" class="lkpd-input" placeholder="Jelaskan dengan bahasa yang runtut..."></textarea>
+        </div>
+        <div class="lkpd-item">
+          <label for="lkpdAnalisis2">3. Tuliskan macam gamet dari BbRr dan kaitkan dengan Hukum II Mendel:</label>
+          <textarea id="lkpdAnalisis2" class="lkpd-input" placeholder="Gamet: ... ; Penjelasan: ..."></textarea>
+        </div>
+        <div class="lkpd-item">
+          <label for="lkpdTest">4. Bagaimana cara membuktikan induk dominan bergenotipe AA atau Aa?</label>
+          <textarea id="lkpdTest" class="lkpd-input" placeholder="Jelaskan alur uji balik (testcross)..."></textarea>
+        </div>
+
+        <div class="controls">
+          <button class="action" id="cetakLkpd">Cetak / Simpan PDF</button>
+          <button class="action secondary" id="resetLkpd">Reset Isian E-LKPD</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SOAL & ASESMEN -->
+    <section id="asesmen" class="panel">
+      <div class="card">
+        <span class="syntax-tag">Sintaks Discovery Learning: 5. Verification (Asesmen Formatif &amp; Sumatif)</span>
+        <h2>Latihan Soal &amp; Asesmen Interaktif</h2>
+
+        <div class="quiz-item">
+          <p>1. Hubungan yang paling tepat antara genotipe dan fenotipe adalah...</p>
+          <label class="opt"><input type="radio" name="s1" value="a" /> A. Genotipe adalah ciri yang tampak, fenotipe adalah susunan alel</label>
+          <label class="opt"><input type="radio" name="s1" value="b" /> B. Genotipe adalah susunan alel, fenotipe adalah ciri yang dapat diamati</label>
+          <label class="opt"><input type="radio" name="s1" value="c" /> C. Keduanya selalu sama pada setiap individu</label>
+        </div>
+
+        <div class="quiz-item">
+          <p>2. Persilangan monohibrid sesama heterozigot (Aa × Aa) dengan dominansi penuh menghasilkan rasio fenotipe teoretis...</p>
+          <label class="opt"><input type="radio" name="s2" value="a" /> A. 1 : 1</label>
+          <label class="opt"><input type="radio" name="s2" value="b" /> B. 3 : 1</label>
+          <label class="opt"><input type="radio" name="s2" value="c" /> C. 9 : 3 : 3 : 1</label>
+        </div>
+
+        <div class="quiz-item">
+          <p>3. Gamet yang terbentuk dari individu bergenotipe BbRr menurut Hukum II Mendel adalah...</p>
+          <label class="opt"><input type="radio" name="s3" value="a" /> A. Bb dan Rr</label>
+          <label class="opt"><input type="radio" name="s3" value="b" /> B. BR, Br, bR, br</label>
+          <label class="opt"><input type="radio" name="s3" value="c" /> C. BB, bb, RR, rr</label>
+        </div>
+
+        <div class="quiz-item">
+          <p>4. Untuk mengetahui apakah tanaman berbunga ungu bergenotipe AA atau Aa, persilangan yang paling tepat adalah dengan...</p>
+          <label class="opt"><input type="radio" name="s4" value="a" /> A. Induk homozigot resesif (aa)</label>
+          <label class="opt"><input type="radio" name="s4" value="b" /> B. Induk homozigot dominan (AA)</label>
+          <label class="opt"><input type="radio" name="s4" value="c" /> C. Sesama heterozigot dihibrid</label>
+        </div>
+
+        <div class="quiz-item">
+          <p>5. Pada simulasi sampel kecil, rasio keturunan kadang menyimpang dari rasio ideal. Hal ini terjadi karena...</p>
+          <label class="opt"><input type="radio" name="s5" value="a" /> A. Hukum Mendel tidak berlaku di luar laboratorium</label>
+          <label class="opt"><input type="radio" name="s5" value="b" /> B. Peluang pertemuan gamet bersifat acak dan fluktuasi sampel lebih terasa</label>
+          <label class="opt"><input type="radio" name="s5" value="c" /> C. Alel resesif berubah menjadi dominan</label>
+        </div>
+
+        <div class="controls">
+          <button class="action" id="cekAsesmen">Hitung Skor Asesmen</button>
+        </div>
+        <div class="feedback" id="hasilAsesmen"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: REFLEKSI & MISKONSEPSI (TAMBAHAN NILAI PLUS) -->
+    <section id="refleksi" class="panel">
+      <div class="card">
+        <span class="syntax-tag">Sintaks Discovery Learning: 6. Generalization &amp; Refleksi</span>
+        <h2>Cek Miskonsepsi &amp; Kesimpulan Akhir</h2>
+        <p>Klik pernyataan di bawah untuk mengecek apakah kalimat tersebut <strong>Mitos/Miskonsepsi</strong> atau <strong>Konsep Tepat</strong>.</p>
+        <div class="grid-3">
+          <div class="box">
+            <strong>Pernyataan A</strong>
+            "Sifat dominan selalu berjumlah paling banyak di populasi."
+            <div class="pill-list">
+              <button class="pill" data-myth="a" data-ans="myth">Miskonsepsi</button>
+              <button class="pill" data-myth="a" data-ans="fact">Tepat</button>
+            </div>
+            <div class="feedback" id="fb-a"></div>
+          </div>
+          <div class="box">
+            <strong>Pernyataan B</strong>
+            "Setiap gamet hanya membawa satu alel dari pasangan alel yang terpisah."
+            <div class="pill-list">
+              <button class="pill" data-myth="b" data-ans="myth">Miskonsepsi</button>
+              <button class="pill" data-myth="b" data-ans="fact">Tepat</button>
+            </div>
+            <div class="feedback" id="fb-b"></div>
+          </div>
+          <div class="box">
+            <strong>Pernyataan C</strong>
+            "Hasil persilangan di lapangan wajib sama persis dengan angka rasio teori."
+            <div class="pill-list">
+              <button class="pill" data-myth="c" data-ans="myth">Miskonsepsi</button>
+              <button class="pill" data-myth="c" data-ans="fact">Tepat</button>
+            </div>
+            <div class="feedback" id="fb-c"></div>
+          </div>
+        </div>
+
+        <div class="lkpd-item" style="margin-top:16px;">
+          <label for="kesimpulanAkhir">Kesimpulan Umum Kelompok &amp; Refleksi Belajar:</label>
+          <textarea id="kesimpulanAkhir" class="lkpd-input" placeholder="Simpulkan Hukum I & II Mendel dengan bahasamu sendiri, lalu tulis bagian mana yang masih perlu kamu latih..."></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>MendelLab 5D — Proyek UAS Genetika (IPA SMP Kelas IX / Fase D)</footer>
+
+  <script>
+    const tabs = document.querySelectorAll(".tab-btn");
+    const panels = document.querySelectorAll("section.panel");
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tabs.forEach((b) => b.classList.remove("active"));
+        panels.forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function runMono() {
+      const n = Number(document.getElementById("monoSample").value);
+      const pool = ["AA", "Aa", "Aa", "aa"];
+      let dom = 0, rec = 0;
+      for (let i = 0; i < n; i++) {
+        if (pool[Math.floor(Math.random() * 4)] === "aa") rec++; else dom++;
+      }
+      document.getElementById("monoDom").textContent = `${dom} (${((dom / n) * 100).toFixed(1)}%)`;
+      document.getElementById("monoRec").textContent = `${rec} (${((rec / n) * 100).toFixed(1)}%)`;
+      document.getElementById("monoRatio").textContent = rec === 0 ? `${dom} : 0` : `${(dom / rec).toFixed(1)} : 1`;
+    }
+
+    function runDi() {
+      const n = Number(document.getElementById("diSample").value);
+      let bk = 0, bh = 0, kk = 0, kh = 0;
+      for (let i = 0; i < n; i++) {
+        const r = Math.random();
+        if (r < 9 / 16) bk++;
+        else if (r < 12 / 16) bh++;
+        else if (r < 15 / 16) kk++;
+        else kh++;
+      }
+      const fmt = (v) => `${v} (${((v / n) * 100).toFixed(1)}%)`;
+      document.getElementById("diBK").textContent = fmt(bk);
+      document.getElementById("diBH").textContent = fmt(bh);
+      document.getElementById("diKK").textContent = fmt(kk);
+      document.getElementById("diKH").textContent = fmt(kh);
+    }
+
+    function runTest() {
+      const type = document.getElementById("testParent").value;
+      const n = 100;
+      let dom = 0, rec = 0;
+      for (let i = 0; i < n; i++) {
+        if (type === "AA") dom++;
+        else if (Math.random() < 0.5) dom++; else rec++;
+      }
+      document.getElementById("testDom").textContent = `${dom}%`;
+      document.getElementById("testRec").textContent = `${rec}%`;
+      document.getElementById("testNote").textContent =
+        type === "AA"
+          ? "Hasil uji: seluruh keturunan (100%) dominan. Ini menunjukkan induk berpeluang besar bergenotipe AA."
+          : "Hasil uji: muncul keturunan dominan dan resesif (sekitar 50:50). Munculnya resesif membuktikan induk membawa alel a (Aa).";
+    }
+
+    const KEY = "mendellab_5d_full_v3";
+    const inputs = document.querySelectorAll(".lkpd-input");
+    function updateLkpdBar() {
+      const done = Array.from(inputs).filter((el) => el.value.trim().length > 0).length;
+      const pct = Math.round((done / inputs.length) * 100);
+      document.getElementById("lkpdBar").style.width = `${pct}%`;
+      document.getElementById("lkpdPct").textContent = `${pct}%`;
+    }
+    inputs.forEach((el) => {
+      el.addEventListener("input", () => {
+        const data = {};
+        inputs.forEach((f) => { data[f.id] = f.value; });
+        localStorage.setItem(KEY, JSON.stringify(data));
+        updateLkpdBar();
+      });
+    });
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+      inputs.forEach((f) => { if (typeof saved[f.id] === "string") f.value = saved[f.id]; });
+    } catch (_) {}
+    updateLkpdBar();
+
+    document.getElementById("cekAsesmen").addEventListener("click", () => {
+      const kunci = { s1: "b", s2: "b", s3: "b", s4: "a", s5: "b" };
+      let benar = 0;
+      Object.keys(kunci).forEach((k) => {
+        const picked = document.querySelector(`input[name="${k}"]:checked`);
+        if (picked && picked.value === kunci[k]) benar++;
+      });
+      const skor = Math.round((benar / 5) * 100);
+      const box = document.getElementById("hasilAsesmen");
+      box.className = skor >= 60 ? "feedback ok" : "feedback err";
+      box.textContent = `Skor kamu: ${skor}/100 (${benar} dari 5 benar). Kunci: 1-B, 2-B, 3-B, 4-A, 5-B.`;
+    });
+
+    const mythKey = {
+      a: { ans: "myth", msg: "Miskonsepsi. Dominan menentukan ekspresi alel, bukan otomatis jumlah terbanyak di populasi." },
+      b: { ans: "fact", msg: "Tepat. Ini inti Hukum I Mendel (Segregasi) saat pembentukan gamet." },
+      c: { ans: "myth", msg: "Miskonsepsi. Rasio teori adalah peluang rata-rata, bukan jaminan angka pasti di tiap sampel." }
+    };
+    document.querySelectorAll(".pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.myth;
+        const picked = btn.dataset.ans;
+        document.querySelectorAll(`.pill[data-myth="${id}"]`).forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const fb = document.getElementById(`fb-${id}`);
+        const ok = picked === mythKey[id].ans;
+        fb.className = ok ? "feedback ok" : "feedback err";
+        fb.textContent = mythKey[id].msg;
+      });
+    });
+
+    document.getElementById("runMono").addEventListener("click", runMono);
+    document.getElementById("runDi").addEventListener("click", runDi);
+    document.getElementById("runTest").addEventListener("click", runTest);
+    document.getElementById("cetakLkpd").addEventListener("click", () => window.print());
+    document.getElementById("resetLkpd").addEventListener("click", () => {
+      inputs.forEach((f) => { f.value = ""; });
+      localStorage.removeItem(KEY);
+      updateLkpdBar();
+    });
+
+    runMono();
+    runDi();
+    runTest();
+  </script>
+</body>
+</html>
